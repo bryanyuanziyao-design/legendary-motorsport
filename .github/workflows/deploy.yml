@@ -1,0 +1,57 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Vehicle imagery is fetched at deploy time from signed storage links (valid ~6 days).
+      # If these expire, ask the maintainer to refresh this workflow file.
+      - name: Fetch vehicle imagery
+        run: |
+          mkdir -p images
+          curl -fSL --retry 3 -o images/hero.jpg      "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F2ea8b8c397f1805bbee0bd255b0096ba3872c2b74940f4141a73d74cb46dce47?filename=hero.jpg&sig=Wg_hIiyWBmZa9VxCu2EZjuBHIfL_EghxKC8P5t4g3As=&t=o"
+          curl -fSL --retry 3 -o images/t20.jpg       "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F73d28bf81a8421df71c2b4081be1c9616462e9f56bbaf522c68f59f8c1881417?filename=t20.jpg&sig=Km-6aL9L3jKuRJs39nN_Zb3z_o8sTpnh56wZjWyjLDQ=&t=o"
+          curl -fSL --retry 3 -o images/zentorno.jpg  "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2Fcb1ae174af14c0bcbde8d822206f4e04dac73c2987b41ce4e0ee1cbe4b9e99cd?filename=zentorno.jpg&sig=r3MprPuWakYJsNfe0Kp2isFXFW96GleORIEAwogKNhQ=&t=o"
+          curl -fSL --retry 3 -o images/adder.jpg     "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2Fccd19050a7c77fb648b952f2dd3605feae262bcef1f0f486d1fb3263d10e72d7?filename=adder.jpg&sig=HSJH6im_AnD8R5Z0I3CUoKf08zzb5a1qXPp1DzDGYlw=&t=o"
+          curl -fSL --retry 3 -o images/entityxf.jpg  "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2Fe4b508c7edcda1785a41c5b4a746c202d26f71637f5a3d5bb5fbee60eec96126?filename=entityxf.jpg&sig=MfPoIt4mHZTsDxWwRH0RiF7XsIUscoUJ_uMlzbEZr4c=&t=o"
+          curl -fSL --retry 3 -o images/x80proto.jpg  "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F2f7618ad5ecc604a43a356559f871cbb1dbb8bbd0e77c4ac88e41c0d8910b466?filename=x80proto.jpg&sig=8VhJoMX7cc1LsChRwO-nTckbmo89u3ersOiKFH4ljss=&t=o"
+          curl -fSL --retry 3 -o images/osiris.jpg    "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F7493cda2075ab1a825207a5222165259621c6e303cd8d5aadd6c278f71a1afd5?filename=osiris.jpg&sig=wKI-gLZnkasv2aiY50vWHgpOMbyS7CXZcAdeCqLKcQc=&t=o"
+          curl -fSL --retry 3 -o images/vagner.jpg    "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F18a821943a26d29c6f65e8a6e13935389610cfbb544f472c763af785ef58c18e?filename=vagner.jpg&sig=i_P75mIfWtavXokZSeAB3jHa7NPgp2lOF5B35A4SPog=&t=o"
+          curl -fSL --retry 3 -o images/fmj.jpg       "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F14892702e66fc86757d11e9b64808af2e7a3bab7a976882150302d42b035b615?filename=fmj.jpg&sig=kQ9w68SPzcDtmXMLL-4kQZWMJmBSXRd9MGxHPiSe6tw=&t=o"
+          curl -fSL --retry 3 -o images/banshee.jpg   "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2Faa4d56e774e7d90280b0ece63b43c1ec3cfb46d4d03c19e9f887eae1046dfa0f?filename=banshee.jpg&sig=1G6et1YFwu5TiQEmL-mMFIUzMw3YVHHGM3KqfLzT4h8=&t=o"
+          curl -fSL --retry 3 -o images/sultan.jpg    "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F3538c857950cb38791072986a5ef16bd3669306552c784f7228f4b9eb994107d?filename=sultan.jpg&sig=ah9NtUkLboOjHE1kTgKhadOhPVju6l3nLuLXkmim_wc=&t=o"
+          curl -fSL --retry 3 -o images/stinger.jpg   "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2Fae758e523cbd7b30bf1636d25f2eac0251011978b62f606cbf267301ba49ec27?filename=stinger.jpg&sig=Vhufeyb-sX8LPy4o191Zr_xLElhD_C0UVloKdr8i5aI=&t=o"
+          curl -fSL --retry 3 -o images/schafter.jpg  "https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F4590536159c747dcc64e2028c834f32c57025c9614d0717393a92c63a7496ce3?filename=schafter.jpg&sig=uwQUNHYCePkNt2W4XOzziYTIMAD7qduXvT0x-cvtzpY=&t=o"
+          ls -la images
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
